@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXCLUSION — Minecraft Launcher</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #05060a;
+    color: #e8ecf4;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* мягкое свечение фона */
+  .glow {
+    position: fixed;
+    top: -220px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 500px;
+    background: radial-gradient(ellipse at center, rgba(60,110,255,.18) 0%, rgba(60,110,255,0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* гирлянда */
+  .garland {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff4d4d, #ffd24d, #4dff88, #4db8ff, #b84dff, #ff4d4d);
+    background-size: 400% 100%;
+    animation: garland 8s linear infinite;
+    box-shadow: 0 0 18px rgba(120,180,255,.6);
+    z-index: 5;
+  }
+  @keyframes garland {
+    0% { background-position: 0% 0; }
+    100% { background-position: 400% 0; }
+  }
+
+  /* снег */
+  .snow {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    color: #fff;
+    opacity: .7;
+    user-select: none;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh); }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 90px 40px 60px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 7px 18px;
+    border: 1px solid rgba(90,150,255,.4);
+    border-radius: 30px;
+    color: #9fc4ff;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+    background: rgba(60,110,255,.07);
+  }
+
+  h1 {
+    font-size: 76px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    background: linear-gradient(180deg, #ffffff 30%, #6fa8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titleGlow 3s ease-in-out infinite;
+  }
+  @keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(110,160,255,.35)); }
+    50%      { filter: drop-shadow(0 0 30px rgba(110,160,255,.65)); }
+  }
+
+  .sub {
+    margin-top: 10px;
+    color: #8fa3c4;
+    letter-spacing: 6px;
+    font-size: 15px;
+    text-transform: uppercase;
+  }
+
+  /* кнопка */
+  .btn {
+    display: inline-block;
+    margin-top: 46px;
+    padding: 20px 64px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #2f7bff, #1a4fd6);
+    box-shadow: 0 0 0 rgba(60,130,255,.5);
+    animation: pulse 2.6s ease-in-out infinite;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(60,130,255,.45); }
+    50%      { box-shadow: 0 0 42px rgba(60,130,255,.85); }
+  }
+  .btn:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 0 55px rgba(90,150,255,.95);
+  }
+  .btn:active {
+    transform: translateY(2px) scale(.98);
+  }
+
+  .hint {
+    margin-top: 16px;
+    color: #7d90b0;
+    font-size: 14px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(120,150,200,.15);
+    margin: 56px 0;
+  }
+
+  h2 {
+    font-size: 24px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    color: #dfe8f8;
+  }
+
+  .card {
+    border: 1px solid rgba(120,150,200,.18);
+    border-radius: 16px;
+    padding: 28px 32px;
+    background: rgba(255,255,255,.025);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .card:hover {
+    border-color: rgba(90,150,255,.5);
+    box-shadow: 0 0 30px rgba(60,110,255,.15);
+  }
+
+  .card p {
+    color: #b9c6dd;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  ol { list-style: none; counter-reset: step; }
+  ol li {
+    position: relative;
+    padding-left: 52px;
+    margin-bottom: 18px;
+    color: #b9c6dd;
+    line-height: 1.6;
+    counter-increment: step;
+  }
+  ol li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 1px;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(90,150,255,.55);
+    color: #9fc4ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  footer {
+    margin-top: 60px;
+    text-align: center;
+    color: #6d7f9e;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="garland"></div>
+<div class="snow" id="snow"></div>
+
+<div class="wrap">
+  <span class="badge">❄ Новогодняя версия · Minecraft Launcher ❄</span>
+  <h1>EXCLUSION</h1>
+  <div class="sub">Minecraft Launcher</div>
+
+  <a class="btn" href="https://drive.google.com/uc?export=download&id=16v3fM5bsLrw35nSrb_M03se6-WFvbAiT">Скачать</a>
+  <div class="hint">Файл начнёт скачиваться сразу — никуда переходить не нужно 🎄</div>
+
+  <hr class="divider">
+
+  <h2>Что это</h2>
+  <div class="card">
+    <p>Exclusion — сторонний лаунчер для Minecraft. Позволяет запускать игру со своими настройками и модами без лишних заморочек.</p>
+  </div>
+
+  <hr class="divider">
+
+  <h2>Установка</h2>
+  <div class="card">
+    <ol>
+      <li>Скачай архив по кнопке выше.</li>
+      <li>Распакуй его в любую папку на компьютере.</li>
+      <li>Запусти лаунчер и заходи в игру.</li>
+    </ol>
+  </div>
+
+  <footer>С Новым годом! 🎄 · Exclusion Launcher</footer>
+</div>
+
+<script>
+  const snow = document.getElementById('snow');
+  const count = 70;
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement('div');
+    f.className = 'snowflake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.opacity = 0.25 + Math.random() * 0.6;
+    f.style.animationDuration = (7 + Math.random() * 12) + 's';
+    f.style.animationDelay = (-Math.random() * 15) + 's';
+    snow.appendChild(f);
+  }
+</script>
+</body>
+</html>
